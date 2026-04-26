@@ -1,6 +1,8 @@
 # https://automaticaddison.com/create-launch-files-to-display-urdf-files-ros-2-jazzy/
 
 import os
+import shutil
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch_ros.actions import Node
 from launch.actions import DeclareLaunchArgument
@@ -36,7 +38,7 @@ def generate_launch_description():
     default_urdf_model_path = PathJoinSubstitution(
         [urdf_pkg_share_description, 'urdf', urdf_filename])
     default_rviz_config_path = PathJoinSubstitution(
-        [rviz_pkg_share_description, 'rviz', rviz_config_filename])
+        [rviz_pkg_share_description, 'rviz_cfg', rviz_config_filename])
     
     # Launch configuration variables
     namespace = LaunchConfiguration("namespace")
@@ -48,7 +50,7 @@ def generate_launch_description():
 
     # Declare the launch arguments
     declare_namespace_cmd = DeclareLaunchArgument(
-        "namesapce",
+        "namespace",
         default_value=default_namespace,
         description="robot name [tianracer_No1, tianracer_No2, tianracer_No3, ...].")
     
@@ -78,10 +80,20 @@ def generate_launch_description():
         default_value='false',
         description='Use simulation (Gazebo) clock if true')
     
-    robot_description_content = ParameterValue(Command([
-        'xacro', ' ', urdf_model, ' ',
-        'prefix:=', LaunchConfiguration('prefix'), ' ',
-    ]), value_type=str)
+    xacro_cmd = shutil.which('xacro')
+    if xacro_cmd:
+        robot_description_content = ParameterValue(Command([
+            xacro_cmd, ' ', urdf_model, ' ',
+            'prefix:=', LaunchConfiguration('prefix'), ' ',
+        ]), value_type=str)
+    else:
+        urdf_file = os.path.join(
+            get_package_share_directory(urdf_package),
+            'urdf',
+            'tianracer_compact.urdf'
+        )
+        with open(urdf_file, 'r', encoding='utf-8') as f:
+            robot_description_content = ParameterValue(f.read(), value_type=str)
 
     return LaunchDescription(
         # Create the launch description and populate
@@ -100,7 +112,7 @@ def generate_launch_description():
             package='robot_state_publisher',
             executable='robot_state_publisher',
             name='robot_state_publisher',
-            namespace=default_namespace,
+            namespace=namespace,
             output='screen',
             parameters=[{
             'use_sim_time': use_sim_time,
@@ -111,7 +123,7 @@ def generate_launch_description():
             package='joint_state_publisher',
             executable='joint_state_publisher',
             name='joint_state_publisher',
-            namespace=default_namespace,
+            namespace=namespace,
             parameters=[{'use_sim_time': use_sim_time}],
             output='screen',
         ),
@@ -120,7 +132,7 @@ def generate_launch_description():
             package='joint_state_publisher_gui',
             executable='joint_state_publisher_gui',
             name='joint_state_publisher_gui',
-            namespace=default_namespace,
+            namespace=namespace,
             parameters=[{'use_sim_time': use_sim_time}],
             output='screen',
         ),
@@ -129,7 +141,7 @@ def generate_launch_description():
             package="rviz2",
             executable="rviz2",
             name="rviz2",
-            namespace=default_namespace,
+            namespace=namespace,
             arguments=['-d', rviz_config_file,
                        '-f', default_frame_id,
             ],

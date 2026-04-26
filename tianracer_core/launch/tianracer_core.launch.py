@@ -193,8 +193,8 @@ def generate_launch_description():
             # SetRemap("/tf_static", "tf_static"),
 
             Node(
-                package='tianbot_core',
-                executable='tianbot_core',
+                package='tianracer_core',
+                executable='tianracer_core_node',
                 name='tianracer_core',
                 respawn=use_respawn,
                 respawn_delay=2.0,

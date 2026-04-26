@@ -10,11 +10,9 @@ from launch.actions import DeclareLaunchArgument
 from launch.actions import OpaqueFunction
 
 default_namespace = os.environ.get("TIANBOT_NAME", "/")
-default_namespace = f"/" if default_namespace == '' or default_namespace =='/' else default_namespace
+default_namespace = f"" if default_namespace == '' or default_namespace =='/' else default_namespace
 default_base = os.environ.get("TIANRACER_BASE", "standard")
 default_lidar = os.environ.get("TIANRACER_LIDAR", "richbeam")
-
-print("namespace: {}, base: {}, lidar: {}".format(default_namespace, default_base, default_lidar))
 
 def launch_setup(context, *args, **kwargs):
     namespace = LaunchConfiguration("namespace", \
@@ -33,8 +31,8 @@ def launch_setup(context, *args, **kwargs):
                         'launch', 'tianracer_description.launch.py')
                 ),
                 launch_arguments=[
-                    ('namespace', default_namespace),
-                    ('prefix', default_namespace)
+                    ('namespace', namespace),
+                    ('prefix', namespace)
                 ]
             )
         )
@@ -51,7 +49,7 @@ def launch_setup(context, *args, **kwargs):
                         'launch', 'includes', 'standard_richbeam_tf.launch.py')
                 ),
                 launch_arguments=[
-                    ('namespace', default_namespace)
+                    ('namespace', namespace)
                 ]
             ))
         elif 'velodyne' in lidar:
@@ -70,7 +68,7 @@ def generate_launch_description():
 
     declared_args.append(
         DeclareLaunchArgument(
-            "namesapce",
+            "namespace",
             default_value=default_namespace,
             description="robot name [tianracer_No1, tianracer_No2, tianracer_No3, ...]."
         )

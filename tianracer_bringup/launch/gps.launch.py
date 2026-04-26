@@ -15,18 +15,24 @@
 """ A simple launch file for the nmea_serial_driver node. """
 
 import os
-import sys
 
-from ament_index_python.packages import get_package_share_directory
-from launch import LaunchDescription, LaunchIntrospector, LaunchService
+from ament_index_python.packages import get_package_share_directory, PackageNotFoundError
+from launch import LaunchDescription
 from launch_ros import actions
 from launch.substitutions import LaunchConfiguration
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, LogInfo
 
 default_namespace = os.environ.get("TIANBOT_NAME", "")
 default_namespace = f"" if default_namespace == ' ' or default_namespace =='/' else default_namespace
 default_serial_port = os.environ.get("TIANRACER_GPS", "")
 default_frame_id = f"gps" if default_namespace ==  '' else f"{default_namespace}/gps"
+
+def _has_package(package_name):
+    try:
+        get_package_share_directory(package_name)
+        return True
+    except PackageNotFoundError:
+        return False
 
 def generate_launch_description():
     namespace = LaunchConfiguration('namespace')
@@ -51,41 +57,35 @@ def generate_launch_description():
         description='Whether to apply a namespace to the sensor topic frame_id'
     )
 
-    """Generate a launch description for a single serial driver."""
-    config_file = os.path.join(get_package_share_directory("nmea_navsat_driver"), "config", "nmea_serial_driver.yaml")
-    driver_node = actions.Node(
-        package='nmea_navsat_driver',
-        executable='nmea_serial_driver',
-        output='screen',
-        namespace=namespace,
-        parameters=[config_file,
-                    {
-                     'port': serial_port,
-                     'baud': 38400,
-                     'frame_id': frame_id,
-                     'time_ref_source': "gps",
-                    }
-                    ])
+    ld = LaunchDescription([
+        declare_namespace_cmd,
+        declare_serial_port_cmd,
+        declare_frame_id_cmd
+    ])
 
-    return LaunchDescription([driver_node, declare_namespace_cmd, declare_serial_port_cmd, declare_frame_id_cmd])
+    if _has_package("nmea_navsat_driver"):
+        config_file = os.path.join(
+            get_package_share_directory("nmea_navsat_driver"),
+            "config",
+            "nmea_serial_driver.yaml"
+        )
+        driver_node = actions.Node(
+            package='nmea_navsat_driver',
+            executable='nmea_serial_driver',
+            output='screen',
+            namespace=namespace,
+            parameters=[
+                config_file,
+                {
+                    'port': serial_port,
+                    'baud': 38400,
+                    'frame_id': frame_id,
+                    'time_ref_source': "gps",
+                }
+            ]
+        )
+        ld.add_action(driver_node)
+    else:
+        ld.add_action(LogInfo(msg="[tianracer_bringup] nmea_navsat_driver not found, skipping gps.launch.py"))
 
-
-def main(argv):
-    ld = generate_launch_description()
-
-    print('Starting introspection of launch description...')
-    print('')
-
-    print(LaunchIntrospector().format_launch_description(ld))
-
-    print('')
-    print('Starting launch of launch description...')
-    print('')
-
-    ls = LaunchService()
-    ls.include_launch_description(ld)
-    return ls.run()
-
-
-if __name__ == '__main__':
-    main(sys.argv)
+    return ld

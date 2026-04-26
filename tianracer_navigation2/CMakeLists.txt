@@ -23,7 +23,21 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
-install(DIRECTORY launch params maps behavior_trees pbstreams
-DESTINATION share/${PROJECT_NAME})
+set(_install_dirs
+  launch
+  params
+  behavior_trees
+)
+
+# Optional runtime assets. Keep build working even if user has not created
+# local map/pbstream folders yet.
+foreach(_opt_dir IN ITEMS maps pbstreams pbstream)
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_opt_dir}")
+    list(APPEND _install_dirs "${_opt_dir}")
+  endif()
+endforeach()
+
+install(DIRECTORY ${_install_dirs}
+  DESTINATION share/${PROJECT_NAME})
 
 ament_package()

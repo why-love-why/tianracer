@@ -34,9 +34,9 @@ import argparse
 import os
 from pathlib import Path  # noqa: E402
 import sys
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import get_package_share_directory, PackageNotFoundError
 from launch.substitutions import LaunchConfiguration
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, LogInfo
 from launch import LaunchDescription  # noqa: E402
 from launch.actions import GroupAction  # noqa: E402
 from launch_ros.actions import Node  # noqa: E402
@@ -55,9 +55,16 @@ remappings = [
                 ('camera_info', f'{camera_name}/camera_info'),
             ]
 
+def _has_package(package_name):
+    try:
+        get_package_share_directory(package_name)
+        return True
+    except PackageNotFoundError:
+        return False
+
 def generate_launch_description():
     pkg_share = get_package_share_directory("tianracer_bringup")
-    param_path = os.path.join(pkg_share, 'param', 'camera_params_1.yaml')
+    param_path = os.path.join(pkg_share, 'param', 'camera_param_1.yaml')
 
     namespace = LaunchConfiguration('namespace')
     frame_id = LaunchConfiguration('frame_id')
@@ -75,21 +82,25 @@ def generate_launch_description():
         description='Whether to apply a namespace to the sensor topic frame_id'
     )
     
-    camera_nodes = [
-        Node(
-            package='usb_cam', executable='usb_cam_node_exe', output='screen',
-            name=camera_name,
-            namespace=namespace,
-            parameters=[
-                param_path, {
-                'frame_id': frame_id,
-            }],
-            remappings=remappings
-        )
-    ]
-
-    camera_group = GroupAction(camera_nodes)
     ld.add_action(declare_namespace_cmd)
     ld.add_action(declare_frame_id_cmd)
-    ld.add_action(camera_group)
+
+    if _has_package('usb_cam'):
+        camera_nodes = [
+            Node(
+                package='usb_cam', executable='usb_cam_node_exe', output='screen',
+                name=camera_name,
+                namespace=namespace,
+                parameters=[
+                    param_path, {
+                    'frame_id': frame_id,
+                }],
+                remappings=remappings
+            )
+        ]
+        camera_group = GroupAction(camera_nodes)
+        ld.add_action(camera_group)
+    else:
+        ld.add_action(LogInfo(msg="[tianracer_bringup] usb_cam not found, skipping usb camera node."))
+
     return ld

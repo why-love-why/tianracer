@@ -36,19 +36,27 @@ Battery: LiPo
 
 # Instructions
 ## Installation
+> Note: official F1TENTH online competition docs are still mainly ROS1/Noetic; this branch is a ROS2/Humble migration.
 
 ```
 cd ~/tianracer_ros2_ws/src/
 git clone https://github.com/tianbot/tianracer.git -b humble-devel
-cd ~/tianracer_ros2_ws && colcon build --symlink-install
+cd ~/tianracer_ros2_ws
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install
+source install/setup.bash
 ```
 
 ## Interfacing
 Tianracer can be brought up all at once, or separately.
 
 ```bash
-ros2 launch tianracer_bringup tianracer_bringup.launch.py 
+ros2 launch tianracer_bringup tianracer_bringup.launch.py \
+  enable_webrtc:=false \
+  enable_ackermann_mux:=false \
+  enable_twist_to_ackermann:=false
 ```
+For pure simulation, you can also set `enable_core:=false enable_lidar:=false`.
 
 ## Separately launch Single
 
@@ -135,7 +143,7 @@ ros2 launch tianracer_rviz view_mapping.launch.py
 
 
 ### Save the Map
-Map will be saved as tianbot_office in tianracer_slam/maps/
+Map will be saved as `map_<timestamp>` in `tianracer_navigation2/maps/`.
 ```bash
 ros2 launch tianracer_slam map_save.launch.py
 ```
@@ -171,12 +179,14 @@ ros2 launch tianracer_navigation2 nav2.launch.py use_map:=tianbotoffice_603 use_
 ```bash
 ros2 launch tianracer_navigation2 nav2.launch.py use_map:=tianbotoffice_603 use_planner:=navfn_teb
 ```
+Note: `navfn_teb` requires extra TEB-related dependencies.
 
 ### SMAC (planner) + Graceful (controller)
 
 ```bash
 ros2 launch tianracer_navigation2 nav2.launch.py use_map:=tianbotoffice_603 use_planner:=smac_graceful
 ```
+Note: `smac_graceful` requires extra graceful-controller dependencies.
 
 ### Theta Star (planner) + MPPI (controller)
 
@@ -195,6 +205,30 @@ ros2 launch tianracer_navigation2 nav2.launch.py use_map:=tianbotoffice_603 use_
 ```bash
 ros2 launch tianracer_navigation2 nav2.launch.py use_map:=tianbotoffice_603 use_planner:=theta_star_vector_pur
 ```
+Note: `theta_star_vector_pur` requires extra vector-pursuit dependencies.
+
+## ROS 2 Minimum Deliverable Demo
+If your short-term goal is simply "Gazebo + racecar + Nav2 laps" on Ubuntu 22.04 / ROS 2 Humble, use the minimal demo in `tianracer_gazebo`. It keeps the TianRacer model and racetrack map, but uses a lightweight simulation bridge to provide `odom`, `scan`, and `tf` so the Nav2 stack can run reliably without fully reproducing the old ROS1 competition framework first.
+
+### Start Gazebo + robot + Nav2 only
+```bash
+ros2 launch tianracer_gazebo sim_nav2.launch.py gui:=true use_rviz:=false
+```
+
+### Start the three-lap autonomous demo
+```bash
+ros2 launch tianracer_gazebo demo_three_laps.launch.py gui:=true use_rviz:=false laps:=3
+```
+
+### Headless debugging
+```bash
+ros2 launch tianracer_gazebo sim_nav2.launch.py gui:=false use_rviz:=false
+```
+
+Notes:
+1. Start with `sim_nav2.launch.py` to confirm Gazebo, AMCL, and Nav2 all become active.
+2. `demo_three_laps.launch.py` automatically sets the initial pose and follows the segmented racetrack path in `tianracer_gazebo/scripts/waypoint_race/tianracer_racetrack_path.yaml` for 3 laps.
+3. This path is intentionally optimized for "working course demo first", not for complete parity with the original ROS1 contest stack.
 
 
 # License: GPL v3

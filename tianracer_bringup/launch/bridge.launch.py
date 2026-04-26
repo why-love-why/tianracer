@@ -33,17 +33,23 @@
 """Invoke XML launch file from Python Launch file."""
 
 import os
-from ament_index_python import get_package_share_directory
+from ament_index_python.packages import get_package_share_directory, PackageNotFoundError
 from launch_ros.actions import Node  # noqa: E402
 from launch import LaunchDescription
 from launch.substitutions import LaunchConfiguration
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, LogInfo
 from launch.actions import IncludeLaunchDescription
 from launch_xml.launch_description_sources import XMLLaunchDescriptionSource
 
 default_namespace = os.environ.get("TIANBOT_NAME", "")
 default_namespace = f"" if default_namespace == ' ' or default_namespace =='/' else default_namespace
-default_frame_id = f"camera_link" if default_namespace ==  '' else f"{default_namespace}/camera_link"
+
+def _has_package(package_name):
+    try:
+        get_package_share_directory(package_name)
+        return True
+    except PackageNotFoundError:
+        return False
 
 def generate_launch_description():
     namespace = LaunchConfiguration('namespace')
@@ -55,27 +61,33 @@ def generate_launch_description():
         description='Whether to apply a namespace to the navigation stack'
     )
 
-    # Rosbridge Server 
-    launch_rosbrideg_server = IncludeLaunchDescription(
-        XMLLaunchDescriptionSource(
-            os.path.join(
-                get_package_share_directory("rosbridge_server"),
-                "launch/rosbridge_websocket_launch.xml",
+    # Rosbridge Server
+    if _has_package("rosbridge_server"):
+        launch_rosbridge_server = IncludeLaunchDescription(
+            XMLLaunchDescriptionSource(
+                os.path.join(
+                    get_package_share_directory("rosbridge_server"),
+                    "launch/rosbridge_websocket_launch.xml",
+                )
             )
         )
-    )
+        ld.add_action(launch_rosbridge_server)
+    else:
+        ld.add_action(LogInfo(msg="[tianracer_bringup] rosbridge_server not found, skipping rosbridge launch."))
 
     # tf2_web_republisher
-    tf2_web_republisher = Node(
-            package='tf2_web_republisher_py',
-            executable='tf2_web_republisher',
-            name='tf2_web_republisher',
-            namespace=namespace,
-            output='screen',
-            parameters=[]
-        )
+    if _has_package("tf2_web_republisher_py"):
+        tf2_web_republisher = Node(
+                package='tf2_web_republisher_py',
+                executable='tf2_web_republisher',
+                name='tf2_web_republisher',
+                namespace=namespace,
+                output='screen',
+                parameters=[]
+            )
+        ld.add_action(tf2_web_republisher)
+    else:
+        ld.add_action(LogInfo(msg="[tianracer_bringup] tf2_web_republisher_py not found, skipping tf2 web republisher."))
 
     ld.add_action(declare_namespace_cmd)
-    ld.add_action(launch_rosbrideg_server)
-    ld.add_action(tf2_web_republisher)
     return ld

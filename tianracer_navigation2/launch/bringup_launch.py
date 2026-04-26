@@ -69,8 +69,7 @@ def generate_launch_description():
     # User defined config file should contain '<robot_namespace>' keyword for the replacements.
     params_file = ReplaceString(
         source_file=params_file,
-        replacements={'<robot_namespace>/': (namespace, default_replacements)},     # for namesapce of frame_id 
-        condition=IfCondition(use_namespace))
+        replacements={'<robot_namespace>/': (namespace, default_replacements)})
 
     configured_params = ParameterFile(
         RewrittenYaml(

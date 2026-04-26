@@ -7,6 +7,9 @@ from launch.actions import OpaqueFunction
 
 default_namespace = os.environ.get("TIANBOT_NAME", "")
 
+def _frame(ns: str, frame: str) -> str:
+    return frame if ns in ("", "/") else f"{ns}/{frame}"
+
 def launch_setup(context, *args, **kwargs):
     namespace = LaunchConfiguration("namespace", \
         default=default_namespace).perform(context)
@@ -26,8 +29,8 @@ def launch_setup(context, *args, **kwargs):
                 "--roll", "0.0",
                 "--pitch", "0.0",
                 "--yaw", "0.0",
-                "--frame-id", f"{namespace}/base_footprint",
-                "--child-frame-id", f"{namespace}/base_link",
+                "--frame-id", _frame(namespace, "base_footprint"),
+                "--child-frame-id", _frame(namespace, "base_link"),
             ],
         )
     )
@@ -46,8 +49,8 @@ def launch_setup(context, *args, **kwargs):
                 "--roll", "0.0",
                 "--pitch", "0.0",
                 "--yaw", "0.0",
-                "--frame-id", f"{namespace}/base_link",
-                "--child-frame-id", f"{namespace}/laser",
+                "--frame-id", _frame(namespace, "base_link"),
+                "--child-frame-id", _frame(namespace, "laser"),
             ],
         )
     )
@@ -66,8 +69,8 @@ def launch_setup(context, *args, **kwargs):
                 "--roll", "0.0",
                 "--pitch", "0.0",
                 "--yaw", "0.0",
-                "--frame-id", f"{namespace}/base_link",
-                "--child-frame-id", f"{namespace}/imu_link",
+                "--frame-id", _frame(namespace, "base_link"),
+                "--child-frame-id", _frame(namespace, "imu_link"),
             ],
         )
     )
@@ -86,8 +89,8 @@ def launch_setup(context, *args, **kwargs):
                 "--roll", "0.0",
                 "--pitch", "0.0",
                 "--yaw", "0.0",
-                "--frame-id", f"{namespace}/base_link",
-                "--child-frame-id", f"{namespace}/camera_link",
+                "--frame-id", _frame(namespace, "base_link"),
+                "--child-frame-id", _frame(namespace, "camera_link"),
             ],
         )
     )
@@ -100,7 +103,7 @@ def generate_launch_description():
 
     declared_args.append(
         DeclareLaunchArgument(
-            "namesapce",
+            "namespace",
             default_value=default_namespace,
             description="robot name [tianracer_No1, tianracer_No2, tianracer_No3, ...]."
         )

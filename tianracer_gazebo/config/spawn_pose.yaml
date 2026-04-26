@@ -1,0 +1,13 @@
+waypoints:
+- frame_id: map
+  name: start_A
+  pose:
+    orientation:
+      w: 0.7071067811865476
+      x: 0.0
+      y: 0.0
+      z: 0.7071067811865475
+    position:
+      x: -0.0625
+      y: -0.44833553840890483
+      z: 0.0

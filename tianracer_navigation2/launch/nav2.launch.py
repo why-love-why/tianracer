@@ -1,5 +1,4 @@
 import os
-from pathlib import Path
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
@@ -16,14 +15,12 @@ def generate_launch_description():
     
     nav2_dir = os.path.join(get_package_share_directory('tianracer_navigation2'))
     map_share_dir = os.path.join(get_package_share_directory('tianracer_navigation2'), 'maps')
-    path = Path(map_share_dir)
-    map_src_dir =  Path(path.parents[4], "src/tianracer", *path.parts[-2:])
     nav2_launch_file_dir = os.path.join(get_package_share_directory('tianracer_navigation2'),'launch')
     rviz_config_file = os.path.join(get_package_share_directory('tianracer_rviz'),'rviz_cfg','nav2_namespaced_view.rviz')
 
     use_sim_time = LaunchConfiguration('use_sim_time', default='false')
     use_rviz = LaunchConfiguration('use_rviz', default='true')
-    use_namespace = LaunchConfiguration('use_namespace', default='true')
+    use_namespace = LaunchConfiguration('use_namespace', default='false')
     use_map = LaunchConfiguration('use_map', default='tianbotoffice_602')
     use_planner = LaunchConfiguration('use_planner', default='navfn_dwb')
 
@@ -35,7 +32,7 @@ def generate_launch_description():
 
     map_dir = LaunchConfiguration(
         'map',
-        default = [map_src_dir, '/', use_map, '.yaml']
+        default = [map_share_dir, '/', use_map, '.yaml']
     )
     
     param_dir = LaunchConfiguration(
@@ -46,7 +43,7 @@ def generate_launch_description():
     return LaunchDescription(
         [
             DeclareLaunchArgument('use_sim_time',default_value=use_sim_time,description='Use simulation (Gazebo) clock if true'),
-            DeclareLaunchArgument('use_rviz', default_value='True', description='Whether to start RVIZ'),
+            DeclareLaunchArgument('use_rviz', default_value='true', description='Whether to start RVIZ'),
             DeclareLaunchArgument('map',default_value = map_dir,description = 'Full path to map file to load'),
             DeclareLaunchArgument('params_file',default_value = param_dir,description = 'Full path to param file to load'),
             

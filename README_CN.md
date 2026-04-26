@@ -38,18 +38,26 @@ https://github.com/Hypha-ROS/hypharos_racecar
 
 # 使用
 ## 安装
+> 注意：官方 F1TENTH 在线赛文档当前主要基于 ROS1/Noetic，本分支为 ROS2/Humble 迁移版本。
 
 ```bash
 cd ~/tianracer_ros2_ws/src/
 git clone https://github.com/tianbot/tianracer.git -b humble-devel
-cd ~/tianracer_ros2_ws && colcon build --symlink-install
+cd ~/tianracer_ros2_ws
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install
+source install/setup.bash
 ```
 ## 启动与接口
 你可以一次性启动 Tianracer 的所有功能，也可以单独启动各个组件。
 
 ```bash
-ros2 launch tianracer_bringup tianracer_bringup.launch.py 
+ros2 launch tianracer_bringup tianracer_bringup.launch.py \
+  enable_webrtc:=false \
+  enable_ackermann_mux:=false \
+  enable_twist_to_ackermann:=false
 ```
+> 纯仿真环境可额外设置：`enable_core:=false enable_lidar:=false`。
 
 ## 单独启动各组件
 
@@ -138,7 +146,7 @@ ros2 launch tianracer_rviz view_mapping.launch.py
 ```
 
 ### 保存地图
-地图将默认以 `tianbot_office` 为名保存在 `tianracer_slam/maps/` 目录下。
+地图将默认以 `map_时间戳` 为名保存在 `tianracer_navigation2/maps/` 目录下。
 ```bash
 ros2 launch tianracer_slam map_save.launch.py
 ```
@@ -174,12 +182,14 @@ ros2 launch tianracer_navigation2 nav2.launch.py use_map:=tianbotoffice_603 use_
 ```bash
 ros2 launch tianracer_navigation2 nav2.launch.py use_map:=tianbotoffice_603 use_planner:=navfn_teb
 ```
+> 说明：`navfn_teb` 需要额外安装 TEB 相关依赖。
 
 ### SMAC (全局规划) + Graceful (局部规划)
 
 ```bash
 ros2 launch tianracer_navigation2 nav2.launch.py use_map:=tianbotoffice_603 use_planner:=smac_graceful
 ```
+> 说明：`smac_graceful` 需要额外安装 graceful controller 相关依赖。
 
 ### Theta Star (全局规划) + MPPI (局部规划)
 
@@ -198,5 +208,29 @@ ros2 launch tianracer_navigation2 nav2.launch.py use_map:=tianbotoffice_603 use_
 ```bash
 ros2 launch tianracer_navigation2 nav2.launch.py use_map:=tianbotoffice_603 use_planner:=theta_star_vector_pur
 ```
+> 说明：`theta_star_vector_pur` 需要额外安装 vector pursuit 相关依赖。
+
+## ROS2 最小可交付 Demo
+如果你的课程目标是先完成“Gazebo + 小车 + Nav2 自动跑圈”的最小闭环，可以直接使用 `tianracer_gazebo` 包里的最小 demo。这个 demo 保留了 TianRacer 车模与比赛轨道地图，但为了降低 ROS2/Humble 环境门槛，采用了轻量化的仿真桥接节点来提供 `odom`、`scan` 和 `tf`，优先保证能稳定跑通 Nav2。
+
+### 仅启动 Gazebo + 车模 + Nav2
+```bash
+ros2 launch tianracer_gazebo sim_nav2.launch.py gui:=true use_rviz:=false
+```
+
+### 一键启动三圈自动跑 demo
+```bash
+ros2 launch tianracer_gazebo demo_three_laps.launch.py gui:=true use_rviz:=false laps:=3
+```
+
+### 无图形界面调试
+```bash
+ros2 launch tianracer_gazebo sim_nav2.launch.py gui:=false use_rviz:=false
+```
+
+> 说明：
+> 1. 首次调试建议先跑 `sim_nav2.launch.py`，确认 Gazebo、AMCL、Nav2 都已激活。
+> 2. `demo_three_laps.launch.py` 会自动设置初始位姿，并按 `tianracer_gazebo/scripts/waypoint_race/tianracer_racetrack_path.yaml` 中的分段路径连续跑 3 圈。
+> 3. 该最小 demo 的目标是“先能交作业、先稳定跑起来”，不是完整复刻 ROS1 原比赛框架。
 
 # License: GPL v3  
