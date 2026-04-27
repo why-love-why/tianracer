@@ -230,5 +230,12 @@ Notes:
 2. `demo_three_laps.launch.py` automatically sets the initial pose and follows the segmented racetrack path in `tianracer_gazebo/scripts/waypoint_race/tianracer_racetrack_path.yaml` for 3 laps.
 3. This path is intentionally optimized for "working course demo first", not for complete parity with the original ROS1 contest stack.
 
+## Modification Notice
+
+This repository is based on the Tianbot TianRacer project:
+https://github.com/tianbot/tianracer
+
+Modifications in this fork include ROS 2 Humble migration work for a course demo, including a Gazebo racetrack simulation, Nav2 configuration, waypoint runner, visible Gazebo vehicle model, and a three-lap autonomous driving demo.
+
 
 # License: GPL v3
