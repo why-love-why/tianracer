@@ -233,4 +233,13 @@ ros2 launch tianracer_gazebo sim_nav2.launch.py gui:=false use_rviz:=false
 > 2. `demo_three_laps.launch.py` 会自动设置初始位姿，并按 `tianracer_gazebo/scripts/waypoint_race/tianracer_racetrack_path.yaml` 中的分段路径连续跑 3 圈。
 > 3. 该最小 demo 的目标是“先能交作业、先稳定跑起来”，不是完整复刻 ROS1 原比赛框架。
 
+## 修改说明
+
+本仓库基于 Tianbot TianRacer 项目修改：
+https://github.com/tianbot/tianracer
+
+本 fork 主要用于课程作业中的 ROS 2 Humble 迁移 demo，新增/修改内容包括 Gazebo 赛道仿真、Nav2 参数、路径点跑圈脚本、Gazebo 可视车模，以及自动跑三圈 demo。
+
+
+
 # License: GPL v3  
