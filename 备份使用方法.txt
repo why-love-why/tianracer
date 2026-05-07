@@ -1,0 +1,61 @@
+这两个文件用途不一样：
+
+`tianracer_ros2_ws_source_backup_20260426_224258.tar.gz` 是普通源码压缩包。它适合发给同学、自己换电脑恢复。里面主要有：
+
+```text
+src/tianracer/
+src/tianracer/.git/
+我的任务需求和当前进展.txt
+```
+
+它没有包含 `build/`、`install/`、`log/`，因为这些是构建产物，可以重新生成。
+
+用法：
+
+```bash
+mkdir -p ~/tianracer_ros2_ws
+cd ~/tianracer_ros2_ws
+tar -xzf /path/to/tianracer_ros2_ws_source_backup_20260426_224258.tar.gz
+
+colcon build --symlink-install
+source install/setup.bash
+ros2 launch tianracer_gazebo demo_three_laps.launch.py gui:=true use_rviz:=false laps:=3
+```
+
+`tianracer_humble-devel_b484d92_20260426_224258.bundle` 是 Git 专用备份包。它不是普通源码压缩包，而是一个“单文件 Git 仓库快照”，适合长期归档、恢复 commit 历史、或者没有 GitHub 时离线传代码。
+
+用法：
+
+```bash
+mkdir -p ~/tianracer_ros2_ws/src
+cd ~/tianracer_ros2_ws/src
+git clone /path/to/tianracer_humble-devel_b484d92_20260426_224258.bundle tianracer
+
+cd ~/tianracer_ros2_ws
+colcon build --symlink-install
+source install/setup.bash
+ros2 launch tianracer_gazebo demo_three_laps.launch.py gui:=true use_rviz:=false laps:=3
+```
+
+给同学复现的话，最推荐发这个：
+
+```text
+tianracer_ros2_ws_source_backup_20260426_224258.tar.gz
+```
+
+但注意：不是“解压就立刻能跑”，而是“解压后，在 ROS2 Humble/Ubuntu 22.04 环境里重新 `colcon build` 后能跑”。你同学需要装好 ROS2 Humble、Gazebo classic、Nav2、colcon 等依赖。
+
+如果同学会用 Git，其实最方便的是直接：
+
+```bash
+mkdir -p ~/tianracer_ros2_ws/src
+cd ~/tianracer_ros2_ws/src
+git clone -b humble-devel https://github.com/why-love-why/tianracer.git
+
+cd ~/tianracer_ros2_ws
+colcon build --symlink-install
+source install/setup.bash
+ros2 launch tianracer_gazebo demo_three_laps.launch.py gui:=true use_rviz:=false laps:=3
+```
+
+一句话总结：`.tar.gz` 给人用，`.bundle` 给 Git 恢复/归档用。
