@@ -240,6 +240,19 @@ https://github.com/tianbot/tianracer
 
 本 fork 主要用于课程作业中的 ROS 2 Humble 迁移 demo，新增/修改内容包括 Gazebo 赛道仿真、Nav2 参数、路径点跑圈脚本、Gazebo 可视车模，以及自动跑三圈 demo。
 
+环境推荐：windows操作系统下，VMWare虚拟机，安装Ubuntu22.04，然后用鱼香肉丝一键安装ros2，然后安装git，并运行下面的命令，即可看到小车在地图里正常运行。
+
+部署指令：
+```bash
+mkdir -p ~/tianracer_ros2_ws/src
+cd ~/tianracer_ros2_ws/src
+git clone -b humble-devel https://github.com/why-love-why/tianracer.git
+
+cd ~/tianracer_ros2_ws
+colcon build --symlink-install
+source install/setup.bash
+ros2 launch tianracer_gazebo demo_three_laps.launch.py gui:=true use_rviz:=false laps:=3
+```
 
 
 # License: GPL v3  
