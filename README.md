@@ -237,5 +237,19 @@ https://github.com/tianbot/tianracer
 
 Modifications in this fork include ROS 2 Humble migration work for a course demo, including a Gazebo racetrack simulation, Nav2 configuration, waypoint runner, visible Gazebo vehicle model, and a three-lap autonomous driving demo.
 
+Environment recommendation: Under the Windows operating system, use a VMWare virtual machine to install Ubuntu 22.04. Then, install ROS2 with the Fish-flavored Shredded Pork One-click Installer, and install Git. Run the following command, and you will see the car running normally in the map. 
+Deployment instructions:
+
+```bash
+mkdir -p ~/tianracer_ros2_ws/src
+cd ~/tianracer_ros2_ws/src
+git clone -b humble-devel https://github.com/why-love-why/tianracer.git
+
+cd ~/tianracer_ros2_ws
+colcon build --symlink-install
+source install/setup.bash
+ros2 launch tianracer_gazebo demo_three_laps.launch.py gui:=true use_rviz:=false laps:=3
+```
+
 
 # License: GPL v3
